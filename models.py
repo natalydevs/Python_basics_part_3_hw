@@ -26,10 +26,11 @@ class Product:
             Проверьте количество продукта используя метод check_quantity
             Если продуктов не хватает, то выбросите исключение ValueError
         """
+        if quantity <= 0:
+            raise ValueError("Количество должно быть положительным")
         if not self.check_quantity(quantity):
             raise ValueError("Недостаточно товара на складе")
         self.quantity -= quantity
-        return self.price * quantity
 
     def __hash__(self):
         return hash(self.name + self.description)
@@ -82,13 +83,6 @@ class Cart:
         Учтите, что товаров может не хватать на складе.
         В этом случае нужно выбросить исключение ValueError
         """
-        for product, count in self.products.items():
-            if not product.check_quantity(count):
-                raise ValueError("Недостаточно товара на складе")
-
-        total = 0.0
-        for product, count in self.products.items():
-            total += product.buy(count)
-
+        for product, quantity in self.products.items():
+            product.buy(quantity)
         self.clear()
-        return total
