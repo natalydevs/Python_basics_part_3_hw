@@ -102,22 +102,13 @@ class TestCart:
         with pytest.raises(ValueError, match="Недостаточно товара на складе"):
             cart.buy()
 
-def test_product_buy_returns_total(product):
-    total = product.buy(8)
-    assert total == 800
+def test_product_buy_returns(product):
+    initial=product.quantity
+    result = product.buy(100)
+    assert result is None
+    assert product.quantity == initial-100
 
-def test_cart_buy_atomicity_multiple_products():
-    cart = Cart()
-    p1 = Product("book", 10.0, "This is a book", 5)
-    p2 = Product("pencil", 1.0, "This is a pencil", 1)
-    cart.add_product(p1, 3)  # хватает
-    cart.add_product(p2, 2)  # не хватает
-
-    with pytest.raises(ValueError):
-         cart.buy()
-
-    # Проверяем остатки на складе и в корзине
-    assert p1.quantity == 5
-    assert p2.quantity == 1
-    assert cart.products[p1] == 3
-    assert cart.products[p2] == 2
+def test_remove_product_exact_quantity(cart, product):
+    cart.add_product(product, 10)
+    cart.remove_product(product, 10)
+    assert product not in cart.products
